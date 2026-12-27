@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#161223"><meta name="robots" content="noindex,nofollow">
+<title>ТРИО 3D — мемная коллекция</title><style>*{box-sizing:border-box}
+:root{color-scheme:dark;--acid:#c0fa62;--muted:#c0b7d3;--line:#ffffff24;--panel:#272139dd}
+body{margin:0;min-height:570px;height:100dvh;color:#fbf9ff;font-family:Rubik,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse 52% 80% at 50% 49%,#623daa 0,#412779 32%,#271c44 61%,#151123 100%);display:flex;flex-direction:column;isolation:isolate;overflow-x:hidden}
+body:before,body:after{content:"";position:absolute;inset:0;z-index:-3;pointer-events:none}
+body:before{background-image:radial-gradient(#c0aaff45 1.15px,transparent 1.3px);background-size:18px 18px;mask-image:radial-gradient(ellipse 60% 83% at center,transparent 20%,#0007 60%,transparent 99%)}
+body:after{inset:60% 0 0;background:linear-gradient(90deg,transparent 49%,#aa94ff31 50%,transparent 51%),linear-gradient(transparent 48%,#ac92ff26 50%,transparent 52%);background-size:76px 44px;transform:perspective(340px) rotateX(63deg) scale(1.3);mask-image:radial-gradient(ellipse at center,#0008,transparent 71%)}
+header,main{width:min(91%,1460px);margin:auto}
+header,button,.tools,h1,.player{display:flex;align-items:center}
+header{height:clamp(74px,12vh,116px);flex-shrink:0;justify-content:space-between}
+svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#zoom[aria-pressed=true]{color:var(--acid);border-color:var(--acid)}
+#zoom[aria-pressed=true] .plus,.closeup .stand,.closeup .shine,.closeup .splash{display:none}
+.closeup #model{mask-image:linear-gradient(black 92%,transparent)}
+.icons{position:absolute;height:0;width:0}
+h1{font:italic 1000 36px/.96 "Arial Black",Rubik,Arial,sans-serif;letter-spacing:-2px;margin:0;-webkit-text-stroke:.9px}
+h1 svg{width:50px;height:50px;transform:rotate(-11deg);margin-right:10px}
+h1 b{display:block;font:italic 1000 18px/1 "Arial Black",sans-serif;letter-spacing:-1px;color:#19152a;background:var(--acid);padding:4px 7px 4px 5px;border-radius:6px;transform:rotate(-8deg);margin:-8px 0 0 9px}
+button{color:inherit;border:1px solid var(--line);background:var(--panel);border-radius:16px;justify-content:center;cursor:pointer;font:inherit;font-weight:600;transition:background .16s,transform .15s,border-color .17s;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #ffc96a;outline-offset:3px}
+button:active{transform:scale(.97)}
+@media(hover:hover){button:hover{background:#ffffff17;border-color:#ffffff60}.list button:hover{transform:translateY(-2px)}}
+.tools{gap:12px}
+.tools button{height:46px;border-radius:14px;font-size:16px}
+#random{gap:10px;padding:0 20px}
+#zoom,#full{width:46px}
+main{width:min(88%,1320px);flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:space-between}
+section{width:clamp(215px,21.5vw,314px);z-index:2}
+h2{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:2.2px;text-transform:uppercase;margin:0 0 18px 4px}
+.list{display:grid;gap:clamp(10px,1.55vh,17px)}
+.list button{width:100%;height:clamp(76px,11.6vh,112px);padding:0 14px;justify-content:flex-start;gap:clamp(10px,1.15vw,19px);font-size:clamp(17px,1.5vw,22px);font-weight:700;letter-spacing:-.4px;text-align:left;border-radius:22px;position:relative;box-shadow:0 5px 14px #0e0a230e}
+.list button[aria-pressed=true]{border-color:var(--acid);box-shadow:inset 0 0 0 1.3px var(--acid),0 0 22px #bffa6211;background:linear-gradient(110deg,#3b3e39,#2b2b32)}
+.list button[aria-pressed=true] .check{opacity:1}
+.check{margin-left:auto;color:var(--acid);width:22px;opacity:0}
+.portrait{height:76%;aspect-ratio:1;flex-shrink:0;background:#a0c9ff;border-radius:18px;position:relative;clip-path:inset(-20% 0 0 round 0 0 18px 18px)}
+.people button:nth-child(2) .portrait{background:#fbaac7}
+.people button:nth-child(3) .portrait{background:#ffe48b}
+.portrait canvas{position:absolute;width:100%;height:115%;bottom:0}
+.acts button{height:clamp(54px,8.31vh,80px);padding:0 18px}
+.sticker{width:clamp(33px,4.7vh,46px);height:auto;stroke:none;filter:drop-shadow(0 3px 1px #0d0a252f)}
+.stage{position:absolute;left:50%;transform:translateX(-50%);height:100%;aspect-ratio:1/1;max-width:65%;top:0}
+.aura{position:absolute;inset:2% 2% 0;background:radial-gradient(ellipse,#ab80ff57 10%,#9861f51c 55%,transparent 71%);border-radius:50%}
+.stand{position:absolute;bottom:1.55%;height:15.5%;width:68%;left:16%;border-radius:50%;background:linear-gradient(90deg,#553399,#42247d 5%,#2b1955 34%,#301569 70%,#623abd 97%,#9463df);box-shadow:0 6px 0 #1c103c,0 11px 26px #0e0629ab,0 -10px 60px #9f6bff70}
+.stand:before,.stand:after{content:"";position:absolute;border-radius:50%;inset:-14% 0 14%;background:#a383ff;box-shadow:0 3px 5px #ad88fe}
+.stand:after{inset:-18% 0 18%;background:radial-gradient(ellipse at 50% 50%,#6248ac 5%,#7855d2 55%,#a782ff 70%);border:2px solid #ba98ff;box-shadow:0 4px 1px #4e308a,0 8px 5px #a785ff66}
+#shadow{position:absolute;inset:8% 12% 25%;border-radius:50%;background:radial-gradient(closest-side,#221639d9,#30195166 55%,transparent);z-index:1;filter:blur(3px)}
+#model{width:100%;height:100%;cursor:grab;position:relative;z-index:1;outline-offset:-20px;touch-action:none}
+#model:active{cursor:grabbing}
+.shine,.splash{position:absolute;color:#c5abff;z-index:1;pointer-events:none}
+.one{width:6%;height:7%;right:9%;top:49%;color:#e0cbff;transform:rotate(11deg)}
+.two{width:3.3%;height:4%;left:11%;top:33%;transform:rotate(-8deg)}
+.three{width:4%;height:5%;left:15%;bottom:27%;color:#c1fa63}
+.splash{width:9%;height:10%;right:16%;top:9%;color:var(--acid);transform:rotate(72deg)}
+footer{flex-shrink:0;display:grid;justify-items:center;gap:clamp(9px,2vh,22px);padding:1.4vh 0 4vh;position:relative}
+.turn,.player button{background:transparent;border:0}
+.turn{color:#d3c7ef;gap:8px;font-size:14px;font-weight:500;min-height:28px}
+.turn svg{width:26px}
+.player{background:#211c34da;border:1px solid var(--line);padding:9px 14px 9px 10px;gap:16px;width:min(446px,90%);border-radius:23px;box-shadow:0 10px 30px #110c261f}
+#play{width:44px;height:44px;background:var(--acid);border-radius:50%;color:#21162e;flex-shrink:0}
+#play svg{width:21px;stroke:none;fill:currentColor}
+#speed{font-size:16px;padding:6px 0;min-width:47px;border-radius:9px;background:#ffffff0f}
+#replay{padding:3px}
+#replay svg{width:21px}
+#time{appearance:none;min-width:30px;flex:auto;background:linear-gradient(90deg,var(--acid) var(--progress,0%),#514666 var(--progress,0%)) center/100% 6px no-repeat;height:28px;cursor:pointer;margin:0;touch-action:none}
+#time::-webkit-slider-thumb{appearance:none;background:var(--acid);width:14px;height:14px;border:0;border-radius:50%}
+#time::-moz-range-thumb{background:var(--acid);width:14px;height:14px;border:0;border-radius:50%}
+@media(min-width:861px) and (max-width:1120px){main{width:94%}section{width:23.6vw}.list button{padding:0 11px;gap:10px;font-size:16px}.portrait{max-height:5.7vw}.check{width:18px}.stage{max-width:55%}.stand{width:76%;left:12%}}
+@media(max-width:860px){
+ body{min-height:634px;background:radial-gradient(ellipse 82% 55% at 50% 36%,#6743ac,#35215f 54%,#181329 95%)}
+ header{height:64px}h1{font-size:26px}h1 svg{width:36px;height:36px;margin-right:5px}h1 b{font-size:14px;padding:4px 6px;margin-left:6px}
+ .tools{gap:6px}.tools button{height:38px;font-size:14px;border-radius:12px}.tools svg{width:20px}#random{padding:0 12px;gap:7px}#zoom,#full{width:38px}
+ main{width:min(94%,560px);flex-direction:column;gap:12px}
+ .stage{order:-1;position:relative;left:auto;transform:none;width:auto;max-width:100%;height:auto;min-height:0;flex:1;aspect-ratio:1.11}
+ section{width:100%}h2{display:none}.list{display:flex;gap:7px}.list button{font-size:14px;gap:2px;padding:0;flex-direction:column;justify-content:center;height:94px;border-radius:15px;flex:1}
+ .acts button{height:67px;font-size:clamp(12px,3.55vw,15px)}.sticker{width:31px}
+ .portrait{height:55px;border-radius:13px;clip-path:inset(-20% 0 0 round 0 0 13px 13px)}
+ .check{position:absolute;right:6px;top:3px;width:17px}
+ .acts .check{display:none}footer{padding:14px 0 max(14px,env(safe-area-inset-bottom))}
+ .turn{display:none}.player{width:min(94%,560px);padding:7px 10px;gap:12px;border-radius:16px}#play{height:38px;width:38px}
+ .stand{height:14%;bottom:2.2%}.splash{right:13%;top:8%}
+}
+@media(max-height:700px) and (min-width:861px){footer{gap:6px;padding:0 0 13px}.player{padding:6px 10px}#play{width:37px;height:37px}header{height:68px}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+<symbol id="star" viewBox="0 0 42 46"><path fill="currentColor" stroke="none" d="M21 0Q24 20 42 23Q24 24 21 46Q18 25 0 23Q18 20 21 0Z"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor" stroke="none"/><path d="m7 12 3.4 3.5L17 9" stroke="#191727" stroke-width="2.7"/></symbol>
+</svg>
+<header>
+<h1 aria-label="Трио 3D"><svg viewBox="0 0 54 54"><g stroke="#19152b" stroke-width="2.8" stroke-linejoin="round"><path fill="#cbff51" d="M4 13 27 3l23 10v28L28 51 4 41Z"/><path fill="#9ad735" d="M50 13 36 22v26l14-7Z"/><path fill="#e2ff9f" d="M4 13 27 3l23 10-14 9z"/><path d="M12 23v4m15-1v4m-14 3q5 9 13 3" stroke-width="3.3"/></g></svg><span>ТРИО</span><b>3D</b></h1>
+<div class="tools"><button id="zoom" aria-pressed="false" title="Крупный план" aria-label="Крупный план"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5 21 21M7 10h6"/><path class="plus" d="M10 7v6"/></svg></button><button id="random"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" transform="rotate(-13 12 12)"/><path stroke-width="3.2" d="M7.5 9h.01M12 12h.01m4.5 3h.01"/></svg>Рандом</button>
+<button id="full" title="На весь экран" aria-label="На весь экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div>
+</header>
+<main>
+<section class="people"><h2>Персонаж</h2><div class="list">
+<button><span class="portrait"><canvas></canvas></span>Круассан</button>
+<button aria-pressed="true"><span class="portrait"><canvas></canvas></span>Босс</button>
+<button><span class="portrait"><canvas></canvas></span>Турист</button>
+</div></section>
+<div class="stage">
+<div class="aura"></div><div class="stand"><div id="shadow"></div></div>
+<svg class="shine one"><use href="#star"/></svg><svg class="shine two"><use href="#star"/></svg><svg class="shine three"><use href="#star"/></svg>
+<svg class="splash" viewBox="0 0 60 60"><path d="M7 6 25 36M37 3 35 31M3 32 19 44" stroke-width="6.5"/></svg>
+<canvas id="model" tabindex="0" role="img" aria-label="Фигурка. Перетащи или используй стрелки для поворота, двойной клик вернёт исходный ракурс."></canvas>
+</div>
+<section class="acts"><h2>Анимация</h2><div class="list">
+<button aria-pressed="true"><svg class="sticker" viewBox="0 0 48 48"><g transform="rotate(-10 24 24)"><circle cx="24" cy="24" r="19" fill="#ffca42"/><path fill="#231e36" d="M4 17h40v4l-3 1q-2 12-14 5l-3-7-3 7q-12 7-14-5l-3-1Z"/><path d="m11 23 3-3m16 3 3-3" stroke="white" stroke-width="2.4"/><path d="M17 33q7 6 14-1" stroke="#241934" stroke-width="3.1"/></g></svg>На чиле</button>
+<button><svg class="sticker" viewBox="0 0 48 48"><g stroke="#ffa7e2" stroke-width="6.2"><path d="m4 23 17 6 21-16M21 29l6 12"/><path d="m4 23 15-2"/></g><circle cx="21" cy="14" r="6.7" fill="#ffa7e2"/></svg>Даб</button>
+<button><svg class="sticker" viewBox="0 0 48 48"><g transform="rotate(9 24 24)" stroke="#77eaff" stroke-width="4.6"><path d="M16 33V14l23-8v22"/><path d="m16 20 23-8"/><g fill="#77eaff" stroke="none"><ellipse cx="11" cy="35" rx="8" ry="6" transform="rotate(-25 11 35)"/><ellipse cx="34" cy="29" rx="8" ry="6" transform="rotate(-25 34 29)"/></g></g></svg>Колбасит</button>
+<button><svg class="sticker" viewBox="0 0 48 48"><g stroke="#bfabff" stroke-width="4" transform="rotate(-12 24 24)"><ellipse cx="24" cy="12" rx="19" ry="6"/><path d="M7 21q10 9 32 1M10 29q9 7 22 2m-15 6q6 4 10 4"/></g></svg>Вертушка</button>
+</div></section>
+</main>
+<footer>
+<button class="turn" id="reset" title="Вернуть исходный ракурс">
+<svg viewBox="0 0 30 24"><path d="M8 7C-4 10 0 18 14 18S34 10 22 7M9 14l5 4-5 3"/><path d="M15 4v7m-3-4 3-3 3 3"/></svg>Тяни, чтобы крутить</button>
+<div class="player">
+<button id="play" aria-label="Пауза" title="Пауза"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M5 5Q5 3 7 3H9Q11 3 11 5v14q0 2-2 2H7q-2 0-2-2ZM14 5Q14 3 16 3H18Q20 3 20 5v14q0 2-2 2h-2q-2 0-2-2Z"/></svg></button>
+<input id="time" type="range" min="0" max="1000" value="0" aria-label="Позиция в анимации">
+<button id="speed" title="Скорость воспроизведения">1×</button>
+<button id="replay" aria-label="Сначала" title="Сначала"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 1.4 7"/></svg></button>
+</div>
+</footer>
+<script>
+// Y up, camera on positive Z. Meshes share an interleaved buffer.
+const $=s=>document.querySelector(s),canvas=$('#model'),PI=Math.PI, {sin,cos,abs,pow}=Math,
+plus=(a,b)=>a.map((v,k)=>v+b[k]),sub=(a,b)=>a.map((v,k)=>v-b[k]),mul=(a,n)=>a.map(v=>v*n),
+unit=a=>mul(a,1/(Math.hypot(...a)||1)),cross=([x,y,z],[X,Y,Z])=>[y*Z-z*Y,z*X-x*Z,x*Y-y*X],
+I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+function mult(a,b){let r=[];for(let i=0;i<16;i++){let j=i&3,k=i-j;r.push(a[j]*b[k]+a[j+4]*b[k+1]+a[j+8]*b[k+2]+a[j+12]*b[k+3])}return r}
+function matrix([x,y,z],[X,Y,Z]){
+ let a=cos(X),b=sin(X),c=cos(Y),d=sin(Y),e=cos(Z),f=sin(Z)
+ return [e*c,f*c,-d,0,e*d*b-f*a,f*d*b+e*a,c*b,0,e*d*a+f*b,f*d*a-e*b,c*a,0,x,y,z,1]
+}
+let vertices=[],indices=[]
+function group(parent,p=[0,0,0],r=[0,0,0]){
+ let g={p,r,parts:[],kids:[]};if(parent)parent.kids.push(g);return g
+}
+function grid(g,color,at,w,h){
+ let base=vertices.length/9,start=indices.length,cc=typeof color==='string'?parseInt(color,16):0,rgb=[cc>>16,(cc>>8)&255,cc&255].map(n=>n/255)
+ const cache=w*h>=900?Array.from({length:(w+1)*(h+1)},(_,k)=>at((k%(w+1))/w,Math.floor(k/(w+1))/h)):null
+ for(let j=0;j<=h;j++)for(let i=0;i<=w;i++){
+  let idx=j*(w+1)+i,u=i/w,v=j/h,p=cache?cache[idx]:at(u,v),d=.0002,t=Math.max(.001,Math.min(.999,v))
+  let n=cache&&i>0&&i<w&&j>0&&j<h?unit(cross(sub(cache[idx+1],cache[idx-1]),sub(cache[idx+w+1],cache[idx-w-1]))):unit(cross(sub(at(u+d,t),at(u-d,t)),sub(at(u,t+d),at(u,t-d))))
+  vertices.push(...p,...n,...(typeof color==='function'?color(u,v,p):rgb))
+  if(i<w&&j<h){let a=base+j*(w+1)+i,b=a+w+1;indices.push(a,a+1,b,b,a+1,b+1)}
+ }
+ let prev=g.parts.at(-1),count=indices.length-start
+ if(prev&&prev[0]+prev[1]===start)prev[1]+=count;else g.parts.push([start,count])
+}
+const sp=(t,n)=>Math.sign(t)*pow(abs(t),n)
+function ball(g,c,x,y,z,a,b=a,d=a,angle=0,k=1,warp=null){
+ let A=cos(angle),B=sin(angle)
+ grid(g,c,(u,v)=>{
+  let f=PI*(v-.5),t=2*PI*u,q=sp(cos(f),k),X=a*q*sp(sin(t),k),Y=b*sp(sin(f),k),Z=d*q*sp(cos(t),k)
+  if(warp)[X,Y,Z]=warp(X,Y,Z)
+  return [x+X*A-Y*B,y+X*B+Y*A,z+Z]
+ },a>.7?48:20,a>.7?32:14)
+}
+// A round stroke with controllable taper, also used for sculpted hair locks.
+function stroke(g,c,fn,r,n=14,axis=[0,0,1]){
+ grid(g,c,(u,v)=>{
+  let p=fn(v),dir=unit(sub(fn(v+.001),fn(v-.001))),a=unit(cross(dir,axis)),b=cross(dir,a),t=2*PI*u
+  return plus(p,mul(plus(mul(a,cos(t)),mul(b,sin(t))),typeof r=='function'?r(v):r))
+ },9,n)
+}
+function line(g,c,a,b,r){
+ let d=sub(b,a)
+ stroke(g,c,t=>plus(a,mul(d,t)),r,2,abs(unit(d)[2])>.94?[0,1,0]:[0,0,1])
+ for(let p of [a,b])ball(g,c,...p,r)
+}
+function lock(g,c,p,q,r,w,axis){
+ stroke(g,c,t=>p.map((x,i)=>x*(1-t)**2+2*t*(1-t)*q[i]+t*t*r[i]),t=>w*pow(Math.max(.00001,sin(PI*t)),.61)*(1.23-.5*t),18,axis)
+}
+let gl=canvas.getContext('webgl',{alpha:true,antialias:true,preserveDrawingBuffer:true}),P
+const lightVS=`attribute vec3 p,n,c;
+uniform mat4 M;
+uniform vec4 view;
+varying vec3 color,N;
+void main(){
+ vec3 a=(M*vec4(p,1.)).xyz;
+ float y=a.y-view.z;
+ float z=a.z*.995+y*.10;
+ float scale=1.-z*view.w;
+ gl_Position=vec4(a.x*view.x,(y*.995-a.z*.10)*view.y,-z*.1,scale);
+ N=mat3(M)*n;color=c;
+}`
+const lightFS=`precision mediump float;
+varying vec3 color,N;
+void main(){
+ vec3 n=normalize(N);
+ float l=dot(n,normalize(vec3(-.55,.84,.65)));
+ float s=max(0.,dot(n,normalize(vec3(-.34,.5,1.))));
+ float f=pow(1.-max(0.,n.z),3.);
+ vec3 k=color*(vec3(.76,.7,.76)+vec3(.34,.38,.32)*l+.14*max(0.,-n.y-.42));
+ k+=vec3(.11,.095,.07)*pow(s,14.)+vec3(.09,.08,.07)*pow(s,55.);
+ k+=f*(vec3(.33,.25,.58)+vec3(.25,.34,.26)*n.x)*(.75+.4*n.y);
+ k+=vec3(.23,.18,.39)*pow(max(0.,dot(n,normalize(vec3(.86,.43,-.1)))),4.);
+ gl_FragColor=vec4(k,1.);
+}`
+let loc,view,drawMesh,clearFrame,finishFrame
+function setup(){
+ if(!gl)return initSoftware()
+ P=gl.createProgram()
+ for(let [type,src] of [[gl.VERTEX_SHADER,lightVS],[gl.FRAGMENT_SHADER,lightFS]]){
+  let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s)
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
+  gl.attachShader(P,s)
+ }
+ gl.linkProgram(P);gl.useProgram(P);gl.enable(gl.DEPTH_TEST)
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW)
+ for(let [i,key] of ['p','n','c'].entries()){
+  let a=gl.getAttribLocation(P,key);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,i*12);gl.enableVertexAttribArray(a)
+ }
+ if(!gl.getExtension('OES_element_index_uint'))throw Error("WebGL index support missing")
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(indices),gl.STATIC_DRAW)
+ loc=gl.getUniformLocation(P,'M');view=gl.getUniformLocation(P,'view')
+ clearFrame=(height,center,depth)=>{gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform4f(view,2*canvas.height/canvas.width/height,2/height,center,depth)}
+ drawMesh=(m,parts)=>{gl.uniformMatrix4fv(loc,false,m);for(let [s,n] of parts)gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,4*s)}
+ finishFrame=()=>{}
+ vertices=null;indices=null
+}
+function render(g,mat=I){let m=mult(mat,matrix(g.p,g.r));if(g.parts.length)drawMesh(m,g.parts);for(let child of g.kids)render(child,m)}
+
+</script><script>
+// Portrait sculpts. All face details follow the same head surface, including in profile.
+const colors=new Map(),clamp=x=>Math.max(0,Math.min(1,x)),gauss=x=>Math.exp(-x*x)
+function rgb(s){
+ if(!colors.has(s)){let c=parseInt(s,16);colors.set(s,[c>>16,c>>8&255,c&255].map(n=>n/255))}
+ return colors.get(s)
+}
+function tint(a,b,x){x=clamp(x);return [a[0]+x*(b[0]-a[0]),a[1]+x*(b[1]-a[1]),a[2]+x*(b[2]-a[2])]}
+function face(head,i){
+ const pick=(a,b,c)=>[a,b,c][i],W=pick(1.014,1.15,.95),H=pick(1.204,1.22,1.25),D=pick(.969,1.018,.967),K=pick(.83,.82,.86),power=2/K,
+ skin=pick('ffbd9d','f7b994','ffbf94'),hair=pick('805035','51342a','845237'),mid=pick('9a6442','68432f','a8683d'),sun=pick('b57b4e','805339','c88852'),
+ ex=pick(.436,.456,.415),ey=pick(-.003,-.083,.131),nw=pick(.16,.174,.133),ny=pick(-.297,-.35,-.3),my=pick(-.594,-.634,-.633),mw=pick(.423,.247,.333)
+ const width=y=>W*(1-pick(.109,.025,.205)*clamp(-y*.99)**1.4+.019*gauss((y+.22)/.226))
+ const ring=y=>pow(Math.max(.0000001,1-pow(abs(y/H),power)),1/power)
+ const depth=y=>D*(1+.055*clamp(-y))
+ const shift=y=>.114*clamp(-y)**2
+ function relief(x,y){
+  let a=abs(x),dx=(a-ex),e=y-ey,t=y-ny
+  let bridge=.186*gauss(x/(nw*.88))*gauss((t-.155)/.316)
+  let tip=pick(.174,.157,.201)*gauss(x/nw)*gauss(t/.142)
+  let wing=.084*gauss((a-nw)/.082)*gauss((t+.047)/.073)
+  let eye=-.073*gauss(dx/.262)*gauss(e/.155)+.05*gauss(dx/.295)*gauss((e-.18)/.125)
+  let cheek=pick(.095,.06,.062)*gauss((a-.575)/.32)*gauss((e+.255)/.223)
+  if(i===0)cheek-=.027*gauss((a-.458)/.054)*gauss((y+.474)/.064)
+  const chin=.091*gauss((y-my+.285)/.173)*gauss(x/.325)
+  return tip+wing+bridge+eye+cheek+chin+.056*gauss((y-my)/.162)*gauss(x/.47)
+ }
+ function surface(a,y,pad=0){
+  let w=ring(y),f=cos(a),x=(width(y)*w+pad)*sin(a)
+  let z=sp(1-pow(abs(sin(a)),power),1/power)*Math.sign(f)*(depth(y)*w+pad)
+  return [x,y,shift(y)+z+(f>0?relief(x,y):0)]
+ }
+ function on(x,y,pad=0){
+  let q=Math.max(.000001,1-pow(abs(y/H),power)-pow(abs(x/width(y)),power))
+  return [x,y,shift(y)+depth(y)*pow(q,1/power)+relief(x,y)+pad]
+ }
+ function complexion(u,v,[X,y,z]){
+  let x=abs(X),base=rgb(skin)
+  if(z<-.35)return base
+  let shadow=gauss((x-ex)/.31)*gauss((y-ey)/.185),blush=gauss((x-.6)/.257)*gauss((y-ey+.258)/.178)
+  let c=tint(base,rgb('c87565'),.44*shadow)
+  c=tint(c,rgb('fb756a'),.48*blush+.31*gauss(x/.203)*gauss((y-ny)/.139))
+  c=tint(c,rgb('aa5745'),.52*gauss(x/.192)*gauss((y-ny+.106)/.047))
+  c=tint(c,rgb('b35551'),.46*gauss((x-mw)/.088)*gauss((y-my-(i===0?.12:.0))/.075))
+  let fuzz=clamp((-y-(i===2?.964:.92)+.705*x*x)*8)*(.406+.04*sin(47*x+31*y)*sin(y*96-19*x))*clamp((z+.23)*3)*clamp((-y-.14)*3)+gauss(x/.122)*gauss((y-my+.139)/.072)*.54
+  let mustache=gauss((x-.146)/.168)*gauss((y-my-.112)/.047)*.24
+  if(i!==1)c=tint(c,rgb('4e3d3d'),fuzz+mustache)
+  return c
+ }
+ grid(head,complexion,(u,v)=>surface(2*PI*(u-.5),H*sin((v-.5)*PI)),156,132)
+ const arc=(c,fn,r,n=18)=>stroke(head,c,fn,t=>r*pow(Math.max(.0001,sin(PI*t)),.48),n)
+ for(let s of [-1,1]){
+  let X=s*(W-.018)
+  ball(head,skin,X,ey-.128,.039,.174,.26,.139,-.132*s)
+  ball(head,'de8169',X+.036*s,ey-.126,.141,.095,.15,.043,-.19*s)
+  arc('ffb18e',t=>[X+.025*s+.063*s*cos(t*PI),ey-.142+.108*sin(t*PI),.185],.021)
+  ball(head,skin,X-s*.022,ey-.185,.169,.054,.072,.036)
+  // Brows and eyes. Iris/pupil are bounded by the upper and lower lid curves.
+  const A=pick(.232,.227,.221),B=pick(.105,.121,.11),lx=ex*s,ly=ey+s*pick(-.018,-.012,.013)
+  const eyeX=u=>lx+(2*u-1)*A
+  const eyelid=(u,v)=>{
+   let d=u*2-1,w=pow(Math.max(0,1-d*d),.68)
+   return ly+(B*(v*1.72-.731)+.01)*w+pick(-.021,.001,.012)*s*d
+  }
+  function eyePoint(u,v,pad=0){
+   let x=eyeX(u),y=eyelid(u,v)
+   return on(x,y,.012+.097*(1-(2*u-1)**2)-.026*(2*v-1)**2*sin(PI*u)+pad)
+  }
+  const irisX=lx-.011*s+(i===0?.014:0),irisY=ly+pick(.0,.023,.005),ir=pick(.108,.113,.104)
+  grid(head,(u,v,[x,y])=>{
+   let r=Math.hypot(x-irisX,y-irisY)/ir
+   let c=tint(rgb('fff9ed'),rgb('cf9788'),.51*(1-sin(PI*u))+.27*v**5)
+   let iris=tint(rgb(pick('8a7a58','85a898','809998')),rgb(pick('44372f','2d4d48','354443')),clamp(.24+3.1*(y-irisY)))
+   iris=tint(iris,rgb('30292b'),clamp((r-.78)*7))
+   iris=tint(iris,rgb('1e1922'),clamp((.622-r)*20))
+   return tint(c,iris,clamp((1.021-r)*15))
+  },eyePoint,46,24)
+  for(let [dx,dy,r] of [[-.034,.036,.023],[.038,-.039,.012]]){
+   let x=irisX+dx,y=irisY+dy,u=(x-lx)/A*.5+.5,v=(y-eyelid(u,0))/(eyelid(u,1)-eyelid(u,0))
+   ball(head,'fffdf6',x,y,eyePoint(u,v,.009)[2],r,r,.01)
+  }
+  arc('63372d',u=>eyePoint(u,1,.003),.014)
+  arc('bd7361',u=>eyePoint(u,0,.001),.008)
+  arc('db8c76',u=>on(eyeX(u),eyelid(u,1)+.041*sin(PI*u)+.021,.006),.008)
+
+  let by=ly+pick(.18,.216,.164)+s*pick(-.026,-.036,.01)
+  function brow(u,dz=0){
+   let x=s*(ex-.277+.593*u),y=by+pick(.065,.092,.063)*sin(PI*u)+pick(-.063,.017,-.019)*u
+   return on(x,y,.015+dz)
+  }
+  stroke(head,pick('744834','614130','805337'),u=>brow(u),u=>.057*(1.3-.997*u)*pow(Math.max(.001,sin(PI*u)),.29),22)
+  arc(mid,u=>brow(.11+u*.72,.041),.009)
+  // Nostrils nest under the wings of the sculpted nose.
+  arc('874436',t=>on(s*(.055+.101*t),ny-.086+.014*sin(PI*t)+.014*t,.01),.019)
+
+  if(!i){
+   arc('bc6e59',t=>on(s*(.426+.031*sin(PI*t)),my+.146-.09*t+s*.025,.006),.008)
+
+  }
+ }
+ const lipY=d=>my+pick(.098,.003,.008)*d*d+pick(.029,-.007,.004)*d+.006*cos(PI*d*2)
+ function mouthPoint(u,v,sign){
+  let d=2*u-1,w=pow(Math.max(.00001,1-d*d),.78),y=lipY(d)
+  const rise=sign===1?(.042+.018*gauss((abs(d)-.29)/.19)):.076
+  return on(d*mw,y+sign*rise*w*v,.003+w*(.026+.03*sin(PI*v)-.019*v))
+ }
+ grid(head,pick('c96c61','ba6257','c56d5e'),(u,v)=>mouthPoint(u,v,1),44,9)
+ grid(head,pick('ed9380','e78672','ee8877'),(u,v)=>mouthPoint(u,1-v,-1),44,9)
+ arc('652f2b',t=>mouthPoint(t,0,1).map((v,n)=>n===2?v+.008:v),.015,36)
+ if(i!==1){
+  for(let j=0;j<41;j++){
+   let x=.64*sin(j*4.825),y=-H+.109+.452*abs(x)**2+.066*cos(j*2.345)
+   if(ring(y)*width(y)<abs(x)+.06)continue
+   arc(i===2?'956f5d':'ab8371',u=>on(x+.019*u,y+.032*u,.004),.004,4)
+  }
+  if(i===2)for(let k=-4;k<=4;k++)arc('73503d',t=>on(k*.019+.012*t,my-.111-.057*t+.015*abs(k)/4,.009),.009,5)
+ }
+
+ if(i===1){
+  // Rounded full beard, lower and fuller at the chin, with two moustache lobes.
+  function beard(t,v){
+   let a=t*1.77,z=abs(t)
+   let upper=-.783+.78*z**1.33+.071*gauss(z/.147)+.116*gauss((z-.236)/.14)
+   let y=-H+(H+upper)*v
+   let p=surface(a,y,.029*v)
+   p[1]-=.086*(1-v)
+   p[2]+=(.09+.093*(1-v)+.054*gauss(t/.44))*Math.max(0,cos(a))*clamp(7*v)*(.68+.13*sin(PI*v))
+   return p
+  }
+  grid(head,(u,v)=>tint(rgb('4b3027'),rgb('805438'),.32*v+.1*cos(28*u)+.15*sin(157*u+2*v)),(u,v)=>beard(u*2-1,v),100,29)
+  for(let k=-15;k<=15;k++){
+   let t=k/16,q=.72+.21*cos(3.88*k)
+   arc(k%4?'6c4732':'805839',u=>{
+    let p=beard(t-.026*u,q-.183*u);p[2]+=.01;return p
+   },k%2?.009:.013,8)
+  }
+  for(let s of [-1,1]){
+   const whisker=t=>on(s*(.002+.426*t),-.481-.072*t-.216*t**3,.103)
+   stroke(head,'65412c',whisker,t=>.117*(1.19-.52*t)*Math.max(.0001,sin(PI*t))**.35,22)
+   for(let j=0;j<3;j++)arc(j%2?'8b5a3b':'795237',t=>{
+    let p=whisker(.113+t*.66)
+    p[1]+=.038*(1-j);p[2]+=.122-.058*t;return p
+   },.009)
+  }
+ }
+ if(i!==0){
+  let black=i===2,lensW=black?.371:.416,lensH=black?.34:.332,cx=black?.428:.478,cy=ey+(black?.006:-.035)
+  let r=black?.032:.019,c=black?'332f39':'e8b769',shine=black?'756773':'fff2bd',k=black?.94:.75
+  for(let s of [-1,1]){
+   let rim=t=>{
+    let dx=lensW*sp(cos(t),k),dy=lensH*sp(sin(t),k),x=s*cx+dx
+    return [x,cy+dy+s*dx*(black?.105:.024),1.253-.234*x*x+(black?.0:.026)+.051*dy]
+   }
+   stroke(head,c,t=>rim(t*2*PI),r,56)
+   arc(shine,t=>{let p=rim(.13+t*2.88);p[2]+=r*.87;return p},black?.008:.006,28)
+   let [X,Y,Z]=rim(s===1?.26:PI-.26)
+   stroke(head,c,u=>[X*(1-u)+s*(W+.065)*u+s*.076*sin(PI*u),Y*(1-u)+(ey+.038)*u,Z*(1-u)+.073*u],r*.985,22,[0,1,0])
+   ball(head,c,X,Y,Z,.048,.045,.039,0,.65)
+   ball(head,black?'cba88c':shine,X,Y,Z+.035,.016)
+   if(!black)ball(head,'d5ac71',s*.127,ey-.135,1.236,.024,.054,.03,.18*s)
+  }
+  stroke(head,c,t=>[(t-.5)*.291,cy+.141+.04*sin(PI*t),(black?1.26:1.284)+.026*sin(PI*t)],r*1.1)
+ }
+ // Hairline follows the cranium down behind both ears.
+ function skull(a,v){
+  let front=Math.max(0,cos(a)),base=pick(.762,.965,.623)*front**.67-.624*Math.max(0,-cos(a))-.086
+  if(i===1)base+=.147*gauss((abs(a)-.58)/.306)
+  if(i===0)base-=.084*gauss((a+.34)/.48)
+  let f=Math.asin(base/H),y=H*sin(f+v*(PI*.5-f))
+  let p=surface(a,y)
+  let vol=pick(.118,.063,.078)*(.7+.3*cos(a*14+v*1.3))+.026
+  return [p[0]+sin(a)*vol*cos(v*PI/2),y+pick(.185,.126,.085)*v,p[2]+cos(a)*vol*cos(v*PI/2)]
+ }
+ grid(head,(u,v)=>tint(rgb(hair),rgb(mid),.31+.14*cos(142*u+v*3)+.21*v),(u,v)=>skull(PI*(2*u-1),v),92,34)
+ for(let s of [-1,1]){
+  let x=s*(W-.018)
+  lock(head,hair,[x,.66,.036],[s*(W+.038),.33,.249],[x,ey-.063,.225],.092,[1,0,0])
+ }
+ if(i===0){
+  const ends=[[-.969,.226],[-.89,.409],[-.78,.273],[-.642,.376],[-.526,.261],[-.425,.353],[-.225,.285],[-.16,.343],[-.032,.182],[.115,.402],[.216,.358],[.373,.295],[.487,.411],[.65,.266],[.757,.367],[.89,.252],[.93,.336]]
+  for(let j=0;j<ends.length;j++){
+   let [x,y]=ends[j],f=x<-.26?-1:1,span=.146+.035*sin(8*j),a=[x*.55-.175,1.207-.118*x*x,.255],b=[x*.845-.164*f,1.056-.088*x*x,1.198-.349*x*x],d=on(x,y,.035)
+   let curve=t=>a.map((v,k)=>v*(1-t)**2+2*t*(1-t)*b[k]+d[k]*t*t)
+   stroke(head,j%3===0?mid:hair,curve,t=>span*(1-t**3)**1.11*.96,19,[1,0,0])
+   arc(j%3?mid:sun,t=>{
+    let p=curve(.17+.823*t)
+    p[2]+=span*.94*(1-(.17+.823*t)**3)**1.11
+    p[0]+=.032*cos(j*2.7)*(1-t)
+    return p
+   },.016,16)
+  }
+  for(let s of [-1,1])lock(head,mid,[s*.365,1.21,.04],[s*1.076,1.068,.527],[s*.981,.195,.254],.138)
+ }else if(i===1){
+  for(let j=-7;j<=7;j++){
+   let x=j*.114,top=1.348-.31*x*x+.05*cos(1.43*j)
+   let a=skull(x,.059),b=[x-.058,top+.108,.41],d=[x+.24,top-.161,-.495]
+   lock(head,j%3?hair:mid,a,b,d,.114,[1,0,0])
+   lock(head,j%3?mid:sun,a,[x-.113,top+.276,.429],[x+.196,top-.136,-.256],.023,[1,0,0])
+  }
+ }else{
+  const blue='597eb2',navy='334e80'
+  for(let s of [-1,1]){
+   lock(head,mid,[s*.36,.94,.18],[s*.885,.53,.85],[s*1.148,.201,.27],.128)
+   lock(head,sun,[s*.635,.824,.389],[s*1.07,.19,.53],[s*1.165,.355,.124],.069)
+  }
+  // Backwards cap with a separate rear visor, piping, seams and button.
+  let cap=group(head,[0,.595,-.048],[-.045,.047,-.045])
+  const dome=(a,v)=>{
+   let r=sp(cos(v*PI*.5),.75)
+   return [1.124*sin(a)*r,.823*sp(sin(v*PI*.5),.85)+.041*cos(a),1.116*cos(a)*r]
+  }
+  ball(cap,navy,0,-.045,-1.035,.887,.059,.648,0,.65)
+  grid(cap,blue,(u,v)=>dome(2*PI*u,v),66,30)
+  stroke(cap,navy,t=>dome(t*PI*2,0),.049,60,[0,1,0])
+  stroke(cap,'7495c1',t=>dome(t*PI*2,.048),.011,60,[0,1,0])
+  for(let j=0;j<6;j++){
+   let a=PI*(j+.5)/3
+   stroke(cap,'496da1',t=>dome(a,t),.012,19)
+   ball(cap,navy,...dome(a+.52,.44),.029)
+  }
+  ball(cap,navy,0,.845,0,.087,.047,.087)
+ }
+}
+
+</script><script>
+const ink='24192a',milk='fff9ed',honey='e09a47',peach=['ffb491','f4aa82','fbb08a'],mint='73d6f1',pink='ffa6c3',lemon='ffe379'
+function motif(g,x,y,z,s,tilt){
+ let a=group(g,[x,y,z],[0,.28*Math.sign(x),tilt])
+ stroke(a,'33243c',t=>[.083*s*sin(2*PI*t)*(1+.45*cos(PI*2*t)),.116*s*cos(PI*2*t),0],.017*s,18)
+ ball(a,ink,0,.035*s,0,.036*s,.041*s,.014)
+ for(let j=0;j<3;j++)ball(a,ink,s*(-.098+.093*j),s*(.135+.04*(j%2)),0,.014*s)
+}
+function snack(hand,s){
+ if(s===1){
+  line(hand,'9998ae',[0,0,.11],[0,.58,.20],.037)
+  ball(hand,'c8c8d4',0,.6,.21,.128,.112,.045,0,.65)
+  for(let j=-1.5;j<2;j++)line(hand,'e9e6ef',[j*.07,.62,.21],[j*.07,.89,.24],.021)
+ }else{
+  let a=group(hand,[0,.063,.17],[.24,0,.22])
+  for(let n of [-3,3,-2,2,-1,1,0])ball(a,n%2?'cf6518':'ed9033',n*.125,.22-.023*n*n,0,.18-.017*abs(n),.252-.047*abs(n),.21-.039*abs(n),-.32*n)
+ }
+}
+function toy(i){
+ let root=group(),body=group(root,[0,1.19,0]),head=group(body,[0,2.13,0]),w=[.66,.808,.585][i],skin=peach[i],limbs=[]
+ let tee=i===0?'e4be92':i===1?milk:lemon
+ let jacket=s=>!i?'f6fbff':i===1?(s===-1?mint:pink):lemon
+ ball(body,skin,0,1.16,0,.302,.45,.31)
+ ball(body,tee,0,.545,0,w,.732,.47,0,.61)
+ if(i!==2){
+  ball(body,jacket(-1),0,.556,-.07,w+.045,.735,.46,0,.56)
+  for(let s of [-1,1]){
+   let a=group(body,[s*.663*w,.548,.304],[0,.28*s,.079*s])
+   ball(a,jacket(s),0,0,0,.388*w,.723,.177,0,.47)
+   ball(a,jacket(-s),-.208*w*s,.445,.152,.113,.334,.059,.43*s,.5)
+   for(let j=-1;j<2;j++)ball(a,i?'363344':'dddde0',s*-.221*w,.276*j-.163,.179,.033)
+   if(i===1){
+    motif(a,.085*s,.183,.182,.88,-.7*s);motif(a,.14*s,-.353,.181,1,.6*s)
+    motif(a,-.08*s,-.102,.184,.59,.65*s);motif(a,-.087*s,-.49,.18,.54,-.54*s)
+    ball(a,jacket(-s),0,-.632,.02,.30,.094,.165,0,.68)
+   }
+  }
+ }else{
+  line(body,'493626',[-.237,.58,.47],[.237,.58,.47],.011)
+  for(let j=0;j<8;j++)ball(body,'473127',-.196+.055*j,.644,.468,.018,.036,.012,0,.45)
+ }
+ ball(root,i===0?'7999b4':'242336',0,1.104,0,w*.951,.262,.405,0,.61)
+ for(let s of [-1,1]){
+  let arm=group(body,[s*(w-.004),.949,0]),fore=group(arm,[0,-.51,0]),hand=group(fore,[0,-.494,0])
+  ball(arm,skin,0,-.359,0,.187,.345,.195)
+  ball(arm,jacket(s),0,-.192,0,.256,.342,.254,0,.69)
+  ball(arm,i===1?jacket(-s):jacket(s),0,-.435,0,.258,.092,.259,0,.6)
+  if(i===1)motif(arm,.017,-.199,.255,.92,-s*.5)
+  ball(fore,skin,0,-.233,0,.184,.373,.192)
+  if((i===0&&s===1)||(i===1&&s===-1)){
+   ball(fore,i?'28213c':'adabb1',0,-.315,0,.199,.082,.212,0,.64)
+   ball(fore,i?'151326':'dcdfdf',0,-.315,.196,.1,.09,.04,0,.56)
+  }
+  ball(hand,skin,0,-.072,0,.211,.214,.221,0,.81)
+  ball(hand,skin,-s*.101,-.035,.166,.104,.124,.103)
+  if(i===0)snack(hand,s)
+  let leg=group(root,[s*(w*.482),1.095,0]),knee=group(leg,[0,-.44,0]),foot=group(knee,[0,-.47,0])
+  let p=i===0?'adcded':'2a273c'
+  ball(leg,p,0,-.164,0,.254,.384,.288,0,.65)
+  ball(knee,i?p:skin,0,-.155,0,.211,.348,.232,0,.71)
+  ball(knee,i?'201d32':'cce4ff',0,i?-.33:.01,0,i?.212:.266,.086,i?.238:.297,0,.57)
+  if(i===0)ball(knee,milk,0,-.32,0,.215,.106,.23,0,.61)
+  ball(foot,milk,0,-.067,.099,.302,.115,.443,0,.53)
+  ball(foot,i===1?'ede7ff':'faf6ed',0,.028,.083,.301,.175,.42,0,.64)
+  ball(foot,i===1?jacket(s):i===0?'8193ab':'ecb446',0,.085,-.106,.304,.104,.205,0,.66)
+  for(let j=0;j<2;j++)ball(foot,'ffffff',0,.171-.035*j,.235+.075*j,.148,.029,.035)
+  limbs.push({s,arm,fore,hand,leg,knee,foot})
+ }
+ face(head,i)
+ return {root,body,head,limbs,i}
+}
+
+</script><script>
+// Software z-buffer for browsers with hardware acceleration disabled.
+function initSoftware(){
+ const ctx=canvas.getContext('2d'),v=new Float32Array(vertices),idx=new Uint32Array(indices),q=new Float32Array(v.length),pts=new Int32Array(v.length/9)
+ let w,h,scale,cy,lens,zbuf,img,data,pass=0
+ vertices=indices=null
+ clearFrame=(height,center,depth)=>{
+  if(w!==canvas.width||h!==canvas.height){
+   w=canvas.width;h=canvas.height;zbuf=new Float32Array(w*h);img=ctx.createImageData(w,h);data=img.data
+  }
+  zbuf.fill(-99);data.fill(0);scale=h/height;cy=center;lens=depth
+ }
+ function project(i,m){
+  if(pts[i]===pass)return
+  pts[i]=pass;i*=9
+  let X=v[i],Y=v[i+1],Z=v[i+2],x=m[0]*X+m[4]*Y+m[8]*Z+m[12],y=m[1]*X+m[5]*Y+m[9]*Z+m[13]-cy,z=m[2]*X+m[6]*Y+m[10]*Z+m[14]
+  let d=z*.995+y*.1,k=scale/(1-d*lens)
+  q[i]=w/2+x*k;q[i+1]=h/2-(y*.995-z*.1)*k;q[i+2]=d
+  X=v[i+3];Y=v[i+4];Z=v[i+5];x=m[0]*X+m[4]*Y+m[8]*Z;y=m[1]*X+m[5]*Y+m[9]*Z;z=m[2]*X+m[6]*Y+m[10]*Z
+  let light=-.46*x+.70*y+.54*z,rim=(1-Math.max(0,z))**3*(.75+.4*y),spec=Math.max(0,-.29*x+.427*y+.855*z)**14,fill=Math.max(0,.874*x+.438*y-.1*z)**4
+  for(let j=0;j<3;j++)q[i+j+3]=255*(v[i+j+6]*((j===1?.7:.76)+light*(j===1?.38:.34))+.11*spec+.085*spec**4+rim*((j===2?.58:.30)+.27*x)+fill*(j===2?.39:.21))
+ }
+ drawMesh=(m,parts)=>{
+  pass++
+  for(let [start,len] of parts)for(let f=start;f<start+len;f+=3){
+   let a=idx[f],b=idx[f+1],c=idx[f+2];project(a,m);project(b,m);project(c,m);a*=9;b*=9;c*=9
+   let x=q[a],y=q[a+1],bx=q[b]-x,by=q[b+1]-y,cx=q[c]-x,cy=q[c+1]-y,D=bx*cy-cx*by
+   if(D>=-.001)continue
+   let right=Math.min(w-1,Math.max(x,x+bx,x+cx)),bottom=Math.min(h-1,Math.max(y,y+by,y+cy)),left=Math.max(0,Math.ceil(Math.min(x,x+bx,x+cx)))
+   for(let j=Math.max(0,Math.ceil(Math.min(y,y+by,y+cy)));j<=bottom;j++)for(let i=left;i<=right;i++){
+    let u=((i-x)*cy-(j-y)*cx)/D,t=((j-y)*bx-(i-x)*by)/D,l=1-u-t
+    if(u<0||t<0||l<0)continue
+    let pos=j*w+i,d=l*q[a+2]+u*q[b+2]+t*q[c+2]
+    if(d<=zbuf[pos])continue
+    zbuf[pos]=d;pos*=4
+    for(let n=0;n<3;n++)data[pos+n]=l*q[a+n+3]+u*q[b+n+3]+t*q[c+n+3]
+    data[pos+3]=255
+   }
+  }
+ }
+ finishFrame=()=>ctx.putImageData(img,0,0)
+}
+
+</script><script>
+const people=[...document.querySelectorAll('.people button')],acts=[...document.querySelectorAll('.acts button')],times=[4,2.4,2,2.5]
+let zoomed=false,id=1,act=0,phase=0,speed=1,spin=-.081,playing=true,seeking=false,grab=null,last=0,dirty=true,models=[],lastRendered=-100
+let pauseIcon=$('#play').innerHTML
+function pose(g,t,action,yaw){
+ let {i,root,body,head,limbs}=g,a=t*PI*2,b=sin(a),dance=action===2?1:0,turn=action===3?1:0
+ let dab=action===1?Math.min(1,Math.max(0,1.35-1.6*cos(a))):0,k=dance*sin(2*a)
+ let hop=turn*.245*(1-cos(a)),crouch=.12*dab+dance*.18*abs(sin(a*2))
+ let tilt=.021*b-.155*dab+.20*k
+ root.r=[0,yaw+turn*(a*2-1.85*sin(a)),0]
+ root.p=[0,hop-crouch,0]
+ body.p[1]=1.19+.023*b
+ body.r=[.028*cos(a)+dab*.22,.08*b-.07*dab+.21*dance*cos(2*a),tilt]
+ head.r=[[-.039,.063,-.072][i]+.044*sin(2*a)+.385*dab+.18*dance*cos(a*4),-.105*b-.24*dab,[-.018,-.142,.082][i]-.045*b-.28*dab-.23*k]
+ for(let {s,arm,fore,hand,leg,knee,foot} of limbs){
+  let A=-.04,F=i===0?-.99:-.21-.066*b,B=s*(.267+.055*b),Z=0
+  if(action===1){
+   if(s===1){B+=dab*(2.29-B);A-=dab*.28;F*=1-dab}
+   else{A-=1.385*dab;B-=.15*dab;F+=dab*(-1.32-F);Z=1.28*dab}
+  }
+  if(dance){B=s*(1.17+.95*s*sin(a*2));A=-.63;F=-.68+.46*s*cos(a*2);Z=.54*k}
+  if(turn){B+=s*1.35*(1-cos(a)**6);A=-.17;F*=cos(a)**6}
+  arm.r=[A,0,B];fore.r=[F,0,Z];hand.r=[i===0?-.77*F:0,0,0]
+  let kick=turn*(1-cos(a))*.3
+  let bend=Math.acos(1-crouch/.91)
+  leg.r=[-bend-.26*k*s-kick,.12*s,s*(.092+.18*k*s+kick)]
+  knee.r=[2*bend+.36*Math.max(0,s*k)+kick*.56,0,0]
+  foot.r=[-bend+.15*k*s,.075*s,-.09*s]
+ }
+ return Math.max(.25,1-hop*.85)
+}
+function preview(){
+ canvas.width=200;canvas.height=230
+ models.forEach((g,i)=>{
+  pose(g,0,0,-.12)
+  clearFrame(3.2,3.33,.012);render(g.root);finishFrame()
+  let pic=people[i].querySelector('canvas');pic.width=200;pic.height=230
+  pic.getContext('2d').drawImage(canvas,0,0)
+ })
+}
+function resize(){
+ let d=Math.min(devicePixelRatio,gl?2:1, (gl?1500:510)/canvas.clientHeight)
+ canvas.width=Math.round(canvas.clientWidth*d);canvas.height=Math.round(canvas.clientHeight*d)
+ dirty=true
+}
+function frame(now){
+ requestAnimationFrame(frame)
+ let dt=Math.min(.09,(now-last)/1000);last=now
+ if(playing&&!seeking)phase=(phase+dt*speed/times[act])%1
+ else if(!dirty)return
+ if(!dirty&&now-lastRendered<(gl?14:38))return
+ lastRendered=now;dirty=false
+ let g=models[id],h=Math.max(act===3?6.28:5.85,(act===1||act===3?4.7:4.15)*canvas.height/canvas.width),center=h*.406
+ $('#shadow').style.transform='scale('+pose(g,phase,act,spin)+')'
+ if(zoomed){
+  const m=mult(mult(matrix(g.root.p,g.root.r),matrix(g.body.p,g.body.r)),matrix(g.head.p,g.head.r))
+  clearFrame(Math.max(3.2,2.95*canvas.height/canvas.width),m[13]+.012,.02)
+  render(g.root,matrix([-m[12],0,-m[14]],[0,0,0]))
+ }else{clearFrame(h,center,.036);render(g.root)}
+ finishFrame()
+ if(!seeking)$('#time').value=phase*1000
+ $('#time').style.setProperty('--progress',phase*100+'%')
+}
+function select(i,j){
+ if(i!==id)spin=-.081
+ id=i;act=j;phase=0;dirty=true
+ for(let [items,current] of [[people,id],[acts,act]])items.forEach((el,k)=>el.setAttribute('aria-pressed',k===current))
+ $('.stage').animate([{opacity:.7,scale:'.97'},{opacity:1,scale:'1'}],{duration:165})
+}
+function play(run){
+ playing=run
+ $('#play').innerHTML=run?pauseIcon:'<svg viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 13L8 21Q5 23 5 20Z"/></svg>'
+ $('#play').title=run?'Пауза':'Играть';$('#play').setAttribute('aria-label',$('#play').title)
+}
+for(let el of people.concat(acts))el.insertAdjacentHTML('beforeend','<svg class="check" aria-hidden="true"><use href="#tick"/></svg>')
+people.forEach((b,i)=>b.onclick=()=>select(i,act))
+acts.forEach((b,i)=>b.onclick=()=>{select(id,i);play(true)})
+$('#zoom').onclick=()=>{
+ zoomed=!zoomed;dirty=true
+ $('#zoom').setAttribute('aria-pressed',zoomed)
+ $('#zoom').title=zoomed?'В полный рост':'Крупный план'
+ $('#zoom').setAttribute('aria-label',$('#zoom').title)
+ $('.stage').classList.toggle('closeup',zoomed)
+}
+$('#play').onclick=()=>play(!playing)
+$('#speed').onclick=()=>{speed=({1:1.5,1.5:2,2:0.5,0.5:1})[speed];$('#speed').textContent=speed.toLocaleString('ru')+'×'}
+$('#replay').onclick=()=>{phase=0;play(true)}
+$('#random').onclick=()=>{select((id+1+Math.floor(Math.random()*2))%3,(act+1+Math.floor(Math.random()*3))%4);play(true)}
+$('#time').onpointerdown=()=>seeking=true;$('#time').oninput=e=>{phase=e.target.value/1000;dirty=true}
+window.onpointerup=window.onpointercancel=()=>{seeking=false;grab=null}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);grab=[e.clientX,spin]}
+canvas.onpointermove=e=>{if(grab){spin=grab[1]+(e.clientX-grab[0])*6/canvas.clientWidth;dirty=true}}
+canvas.ondblclick=$('#reset').onclick=()=>{spin=-.081;dirty=true}
+window.onkeydown=e=>{
+ if(e.target.matches('input,button'))return
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){spin+=e.key==='ArrowRight'?.2:-.2;dirty=true}
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)play(!playing)}
+}
+if(document.fullscreenEnabled){
+ $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+ document.onfullscreenchange=()=>{let b=$('#full'),f=!!document.fullscreenElement;b.title=f?'Выйти из полноэкранного режима':'На весь экран';b.setAttribute('aria-label',b.title);b.querySelector('path').setAttribute('d',f?'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5':'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5')}
+}else $('#full').remove()
+canvas.addEventListener('webglcontextlost',e=>e.preventDefault())
+canvas.addEventListener('webglcontextrestored',()=>location.reload())
+for(let i=0;i<3;i++)models.push(toy(i))
+setup();preview();resize();new ResizeObserver(resize).observe(canvas)
+select(id,act);requestAnimationFrame(frame)
+
+</script>
+</body></html>
